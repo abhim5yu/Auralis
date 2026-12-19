@@ -1,35 +1,34 @@
 {
   "id": "auralis",
   "name": "Auralis",
-  "version": "1.3.2",
-  "description": "A lyrics-first Mochy player with improved lyric contrast and unclipped track metadata.",
+  "version": "1.3.3",
+  "description": "Auralis: ambient midnight player with centered focus lyrics, compact footer controls and a seek line.",
   "author": "abhim5yu",
   "category": "looks",
   "subcategory": "player",
   "player": {
-    "id": "auralis",
     "name": "Auralis",
     "background": {
-      "type": "color",
-      "color": "#08070D"
+      "type": "ambient"
     },
-    "dim": 0,
+    "dim": 0.18,
     "padding": 22,
     "align": "center",
-    "scroll": false,
     "handle": false,
+    "scroll": false,
     "header": [
       {
         "type": "space",
         "grow": true
       },
       {
-        "type": "artist",
+        "type": "text",
+        "text": "A U R A L I S",
         "size": 11,
         "weight": "semibold",
-        "color": "#B3F5F5F7",
+        "color": "#A6FFFFFF",
         "align": "center",
-        "lines": 1
+        "spacing": 0.12
       },
       {
         "type": "space",
@@ -39,14 +38,14 @@
     "blocks": [
       {
         "type": "space",
-        "size": 8
+        "grow": true
       },
       {
         "type": "lyrics",
         "style": "flow",
-        "height": 380,
-        "size": 23,
-        "color": "#99F5F5F7",
+        "height": 430,
+        "size": 24,
+        "color": "#70FFFFFF",
         "active": "#FFFFFFFF",
         "align": "center"
       },
@@ -55,18 +54,18 @@
         "grow": true
       },
       {
-        "type": "column",
-        "gap": 10,
+        "type": "row",
+        "gap": 12,
         "blocks": [
           {
             "type": "column",
-            "gap": 3,
+            "gap": 4,
             "blocks": [
               {
                 "type": "title",
                 "size": 17,
                 "weight": "semibold",
-                "color": "#FFF5F5F7",
+                "color": "#FFFFFFFF",
                 "align": "start",
                 "lines": 2
               },
@@ -74,59 +73,47 @@
                 "type": "artist",
                 "size": 13,
                 "weight": "medium",
-                "color": "#B3F5F5F7",
+                "color": "#A6FFFFFF",
                 "align": "start",
-                "lines": 2
+                "lines": 1
               }
             ]
           },
           {
-            "type": "row",
-            "gap": 14,
-            "blocks": [
-              {
-                "type": "space",
-                "grow": true
-              },
-              {
-                "type": "button",
-                "action": "previous",
-                "size": 38,
-                "color": "#E6F5F5F7",
-                "fill": "#20FFFFFF"
-              },
-              {
-                "type": "button",
-                "action": "playPause",
-                "size": 46,
-                "color": "#08070D",
-                "fill": "#FFF5F5F7"
-              },
-              {
-                "type": "button",
-                "action": "next",
-                "size": 38,
-                "color": "#E6F5F5F7",
-                "fill": "#20FFFFFF"
-              },
-              {
-                "type": "button",
-                "action": "otherMenu",
-                "size": 38,
-                "color": "#E6F5F5F7",
-                "fill": "#20FFFFFF"
-              },
-              {
-                "type": "space",
-                "grow": true
-              }
-            ]
+            "type": "space",
+            "grow": true
+          },
+          {
+            "type": "controls",
+            "size": 42,
+            "style": "circles",
+            "color": "#1FFFFFFF",
+            "icon": "#FFFFFFFF"
+          },
+          {
+            "type": "button",
+            "action": "queue",
+            "size": 40,
+            "color": "#FFFFFFFF",
+            "fill": "#1FFFFFFF"
           }
         ]
       },
       {
         "type": "space",
-        "size": 8
+        "size": 14
+      },
+      {
+        "type": "progress",
+        "style": "thin",
+        "color": "#FFFFFFFF",
+        "track": "#35FFFFFF",
+        "times": false,
+        "seek": true
+      },
+      {
+        "type": "space",
+        "size": 5
       }
     ],
     "designWidth": 390
