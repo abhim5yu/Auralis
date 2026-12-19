@@ -1,8 +1,8 @@
 {
   "id": "auralis",
   "name": "Auralis",
-  "version": "1.3.1",
-  "description": "A lyrics-first Mochy player with a midnight interface and violet ambient styling.",
+  "version": "1.3.2",
+  "description": "A lyrics-first Mochy player with improved lyric contrast and unclipped track metadata.",
   "author": "abhim5yu",
   "category": "looks",
   "subcategory": "player",
@@ -25,9 +25,9 @@
       },
       {
         "type": "artist",
-        "size": 10,
+        "size": 11,
         "weight": "semibold",
-        "color": "#80F5F5F7",
+        "color": "#B3F5F5F7",
         "align": "center",
         "lines": 1
       },
@@ -39,14 +39,14 @@
     "blocks": [
       {
         "type": "space",
-        "size": 12
+        "size": 8
       },
       {
         "type": "lyrics",
         "style": "flow",
-        "height": 420,
+        "height": 380,
         "size": 23,
-        "color": "#55F5F5F7",
+        "color": "#99F5F5F7",
         "active": "#FFFFFFFF",
         "align": "center"
       },
@@ -55,8 +55,8 @@
         "grow": true
       },
       {
-        "type": "row",
-        "gap": 14,
+        "type": "column",
+        "gap": 10,
         "blocks": [
           {
             "type": "column",
@@ -64,59 +64,69 @@
             "blocks": [
               {
                 "type": "title",
-                "size": 16,
+                "size": 17,
                 "weight": "semibold",
                 "color": "#FFF5F5F7",
                 "align": "start",
-                "lines": 1
+                "lines": 2
               },
               {
                 "type": "artist",
-                "size": 12,
+                "size": 13,
                 "weight": "medium",
-                "color": "#80F5F5F7",
+                "color": "#B3F5F5F7",
                 "align": "start",
-                "lines": 1
+                "lines": 2
               }
             ]
           },
           {
-            "type": "space",
-            "grow": true
-          },
-          {
-            "type": "button",
-            "action": "previous",
-            "size": 38,
-            "color": "#D9F5F5F7",
-            "fill": "#12FFFFFF"
-          },
-          {
-            "type": "button",
-            "action": "playPause",
-            "size": 46,
-            "color": "#08070D",
-            "fill": "#FFF5F5F7"
-          },
-          {
-            "type": "button",
-            "action": "next",
-            "size": 38,
-            "color": "#D9F5F5F7",
-            "fill": "#12FFFFFF"
-          },
-          {
-            "type": "button",
-            "action": "otherMenu",
-            "size": 38,
-            "color": "#D9F5F5F7",
-            "fill": "#12FFFFFF"
+            "type": "row",
+            "gap": 14,
+            "blocks": [
+              {
+                "type": "space",
+                "grow": true
+              },
+              {
+                "type": "button",
+                "action": "previous",
+                "size": 38,
+                "color": "#E6F5F5F7",
+                "fill": "#20FFFFFF"
+              },
+              {
+                "type": "button",
+                "action": "playPause",
+                "size": 46,
+                "color": "#08070D",
+                "fill": "#FFF5F5F7"
+              },
+              {
+                "type": "button",
+                "action": "next",
+                "size": 38,
+                "color": "#E6F5F5F7",
+                "fill": "#20FFFFFF"
+              },
+              {
+                "type": "button",
+                "action": "otherMenu",
+                "size": 38,
+                "color": "#E6F5F5F7",
+                "fill": "#20FFFFFF"
+              },
+              {
+                "type": "space",
+                "grow": true
+              }
+            ]
           }
         ]
       },
       {
         "type": "space",
-        "size": 12
+        "size": 8
       }
     ],
     "designWidth": 390
