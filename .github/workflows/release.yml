@@ -1,0 +1,41 @@
+name: Package Mochy module
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("manifest.json")
+          data = json.loads(p.read_text())
+          required = ["id", "name", "version", "player", "look"]
+          missing = [key for key in required if key not in data]
+          if missing:
+              raise SystemExit("Missing manifest fields: " + ", ".join(missing))
+          print(f"Packaging {data['name']} {data['version']}")
+          PY
+
+      - name: Build Mochy module ZIP
+        run: |
+          mkdir -p dist
+          zip -j "dist/auralis.mochyymodule.zip" manifest.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/auralis.mochyymodule.zip
+          generate_release_notes: true
