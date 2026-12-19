@@ -1,14 +1,17 @@
 {
   "id": "auralis",
   "name": "Auralis",
-  "version": "1.3.6",
-  "description": "Auralis with Mochy's native Poster-style animated, time-synchronised lyrics.",
+  "version": "1.3.7",
+  "description": "Auralis with full scrollable karaoke lyrics and its original midnight violet-blue atmosphere.",
   "author": "abhim5yu",
   "category": "looks",
   "subcategory": "player",
   "player": {
     "name": "Auralis",
-    "background": { "type": "solid" },
+    "background": {
+      "type": "gradient",
+      "colors": ["#08070D", "#111020", "#171127", "#08070D"]
+    },
     "dim": 0,
     "padding": 22,
     "align": "center",
@@ -31,11 +34,24 @@
       { "type": "space", "grow": true },
       {
         "type": "lyrics",
-        "height": 430,
+        "style": "flow",
+        "height": 500,
         "size": 25,
-        "color": "#FFFFFFFF",
+        "color": "#75FFFFFF",
+        "active": "#FFFFFFFF",
         "align": "center",
-        "gap": 13
+        "gap": 13,
+        "activeScale": 1.04,
+        "pastOpacity": 0.32,
+        "nextOpacity": 0.52,
+        "linesAbove": 3,
+        "pastBlur": 2,
+        "nextBlur": 1,
+        "edgeFade": true,
+        "sweep": true,
+        "translation": false,
+        "seek": true,
+        "timestamps": false
       },
       { "type": "space", "grow": true },
       {
@@ -84,7 +100,7 @@
     "playerStyle": "MODULE",
     "accentColor": "#7864C8",
     "dynamicTheme": false,
-    "pureBlack": true,
+    "pureBlack": false,
     "blur": true
   }
 }
