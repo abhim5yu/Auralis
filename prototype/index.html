@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auralis — Minimal Lyrics Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #08070d;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Subtle ambient glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(60% 50% at 50% 42%, rgba(92, 68, 168, 0.22) 0%, rgba(8, 7, 13, 0) 72%),
+        radial-gradient(45% 40% at 85% 90%, rgba(56, 86, 152, 0.14) 0%, rgba(8, 7, 13, 0) 70%);
+      transition: opacity 0.8s ease;
+    }
+
+    /* Hide scrollbar on lyrics */
+    .lyrics-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .lyrics-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+    }
+
+    .lyric-line {
+      transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .lyric-line.active {
+      color: #ffffff;
+      opacity: 1;
+      filter: blur(0px);
+      transform: scale(1.03);
+    }
+
+    .lyric-line.near {
+      color: rgba(245, 245, 247, 0.42);
+      opacity: 0.72;
+      filter: blur(0.6px);
+      transform: scale(0.98);
+    }
+
+    .lyric-line.far {
+      color: rgba(245, 245, 247, 0.2);
+      opacity: 0.38;
+      filter: blur(1.4px);
+      transform: scale(0.95);
+    }
+
+    .lyric-line:hover {
+      opacity: 0.9;
+      filter: blur(0px);
+    }
+
+    /* Queue popover */
+    .queue-popover {
+      transform-origin: bottom right;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .queue-popover.hidden-pop {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      pointer-events: none;
+    }
+
+    /* Bottom progress bar */
+    .progress-track {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 12px;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      z-index: 40;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: height 0.15s ease;
+    }
+    .progress-track:hover .progress-bar-bg {
+      height: 5px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 0 2px 2px 0;
+      transition: width 0.12s linear;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col justify-between h-full w-full select-none">
+
+  <div class="ambient-bg" id="ambientBg"></div>
+
+  <!-- Minimal top bar -->
+  <header class="relative z-10 flex items-center justify-between px-6 sm:px-10 pt-6 pb-2">
+    <div class="flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.22em] uppercase text-white/60">
+      <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+      <span>Auralis</span>
+    </div>
+    <div class="text-xs font-medium tabular-nums text-white/45" id="timeDisplay">
+      0:00 / 2:00
+    </div>
+  </header>
+
+  <!-- Center Synchronized Lyrics -->
+  <main class="relative z-10 flex-1 overflow-hidden flex items-center justify-center px-6 sm:px-12">
+    <div
+      id="lyricsContainer"
+      class="lyrics-scroll w-full max-w-3xl h-full overflow-y-auto flex flex-col items-center text-center py-[38vh] space-y-7 sm:space-y-8"
+    >
+      <!-- Injected by JS -->
+    </div>
+  </main>
+
+  <!-- Footer: single horizontal row, clean text bottom-left + pill controls bottom-right -->
+  <footer class="relative z-20 flex flex-row items-center justify-between gap-4 px-6 sm:px-10 pt-3 pb-7">
+    <!-- Clean Title & Artist (single block, no thumbnail) -->
+    <div class="min-w-0 flex-1">
+      <h1 id="trackTitle" class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
+        Midnight Horizon
+      </h1>
+      <p id="trackArtist" class="text-xs sm:text-sm text-white/50 truncate mt-0.5">
+        Luna &amp; The Echoes
+      </p>
+    </div>
+
+    <!-- Pill Controls (Bottom Right) -->
+    <div class="flex items-center gap-2 shrink-0 relative">
+      <!-- Transport Pill -->
+      <div class="flex items-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/[0.09] backdrop-blur-xl">
+        <button
+          id="prevBtn"
+          aria-label="Previous track"
+          class="w-9 h-9 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+
+        <button
+          id="playBtn"
+          aria-label="Play or pause"
+          class="w-12 h-9 rounded-full flex items-center justify-center bg-white text-black hover:bg-white/90 transition"
+        >
+          <svg id="playIcon" class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </button>
+
+        <button
+          id="nextBtn"
+          aria-label="Next track"
+          class="w-9 h-9 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Queue Pill Button -->
+      <button
+        id="queueBtn"
+        aria-label="Toggle queue"
+        class="w-10 h-11 rounded-full flex items-center justify-center bg-white/[0.06] border border-white/[0.09] backdrop-blur-xl text-white/75 hover:text-white hover:bg-white/10 transition"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="15" y2="12"></line>
+          <line x1="4" y1="17" x2="12" y2="17"></line>
+        </svg>
+      </button>
+
+      <!-- Queue Popover -->
+      <div
+        id="queuePopover"
+        class="queue-popover hidden-pop absolute bottom-14 right-0 w-64 p-2 rounded-2xl bg-[#13121b]/95 border border-white/10 backdrop-blur-2xl shadow-2xl"
+      >
+        <div class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
+          Up Next
+        </div>
+        <div id="queueList" class="flex flex-col gap-0.5 mt-1"></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Ultra-thin interactive progress bar at bottom edge -->
+  <div class="progress-track" id="progressTrack">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <script>
+    const tracks = [
+      {
+        title: "Midnight Horizon",
+        artist: "Luna & The Echoes",
+        duration: 120,
+        chordFreqs: [220.0, 261.63, 329.63, 392.0],
+        glow: "radial-gradient(60% 50% at 50% 42%, rgba(92, 68, 168, 0.24) 0%, rgba(8, 7, 13, 0) 72%)",
+        lyrics: [
+          { t: 0, text: "City lights dissolve into the quiet rain" },
+          { t: 10, text: "Tracing silver shadows on the windowpane" },
+          { t: 20, text: "Every distant murmur turns to gentle sound" },
+          { t: 30, text: "Lost inside the silence where our thoughts are found" },
+          { t: 42, text: "Hold the fading skyline as the night rolls in" },
+          { t: 54, text: "Let the midnight rhythm pull us close again" },
+          { t: 66, text: "No more rushing forward, nowhere left to be" },
+          { t: 78, text: "Just the steady pulse of you and me" },
+          { t: 92, text: "Stars begin to flicker through the indigo haze" },
+          { t: 106, text: "Drifting past the corners of our waking days" }
+        ]
+      },
+      {
+        title: "Velvet Static",
+        artist: "Miro & Sol",
+        duration: 108,
+        chordFreqs: [196.0, 246.94, 293.66, 369.99],
+        glow: "radial-gradient(60% 50% at 50% 42%, rgba(46, 108, 148, 0.24) 0%, rgba(8, 7, 13, 0) 72%)",
+        lyrics: [
+          { t: 0, text: "Soft waves humming through an open room" },
+          { t: 12, text: "Neon reflections painting shades of blue" },
+          { t: 24, text: "We speak in echoes only we can hear" },
+          { t: 36, text: "Tuning out the static till the signal's clear" },
+          { t: 48, text: "Slow down the orbit, let the evening breathe" },
+          { t: 60, text: "Patterns in the ceiling start to intertwine" },
+          { t: 72, text: "Every quiet second feels a little lighter" },
+          { t: 84, text: "Fading into velvet underneath the lights" },
+          { t: 96, text: "Stay until the morning draws a golden line" }
+        ]
+      },
+      {
+        title: "Glass Lanterns",
+        artist: "Soraia",
+        duration: 100,
+        chordFreqs: [261.63, 311.13, 392.0, 466.16],
+        glow: "radial-gradient(60% 50% at 50% 42%, rgba(140, 74, 118, 0.22) 0%, rgba(8, 7, 13, 0) 72%)",
+        lyrics: [
+          { t: 0, text: "Paper lanterns floating over quiet streets" },
+          { t: 11, text: "Warm amber glow against the evening breeze" },
+          { t: 22, text: "Footsteps linger where the river bends" },
+          { t: 34, text: "Hoping that this quiet never ends" },
+          { t: 46, text: "Carry every whisper like a gentle spark" },
+          { t: 58, text: "Shining softly through the gathering dark" },
+          { t: 70, text: "No need for answers written in the sky" },
+          { t: 84, text: "Just watch the lanterns drifting by" }
+        ]
+      }
+    ];
+
+    let currentTrackIndex = 0;
+    let currentTime = 0;
+    let isPlaying = false;
+    let timerId = null;
+
+    // Gentle Web Audio ambient synth
+    let audioCtx = null;
+    let masterGain = null;
+    let oscillators = [];
+
+    function startAudio(freqs) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 650;
+          masterGain.connect(filter);
+          filter.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        stopOscillators();
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = i % 2 === 0 ? "sine" : "triangle";
+          osc.frequency.value = f / 2;
+          osc.connect(masterGain);
+          osc.start();
+          oscillators.push(osc);
+        });
+        masterGain.gain.setTargetAtTime(0.055, audioCtx.currentTime, 0.35);
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function stopOscillators() {
+      oscillators.forEach(o => {
+        try { o.stop(); o.disconnect(); } catch (e) {}
+      });
+      oscillators = [];
+    }
+
+    function pauseAudio() {
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.25);
+      }
+    }
+
+    const lyricsContainer = document.getElementById("lyricsContainer");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackArtist = document.getElementById("trackArtist");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const progressFill = document.getElementById("progressFill");
+    const progressTrack = document.getElementById("progressTrack");
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const queueBtn = document.getElementById("queueBtn");
+    const queuePopover = document.getElementById("queuePopover");
+    const queueList = document.getElementById("queueList");
+    const ambientBg = document.getElementById("ambientBg");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function getActiveLyricIndex() {
+      const lyrics = tracks[currentTrackIndex].lyrics;
+      let idx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        if (currentTime >= lyrics[i].t) idx = i;
+      }
+      return idx;
+    }
+
+    function renderLyrics() {
+      const lyrics = tracks[currentTrackIndex].lyrics;
+      lyricsContainer.innerHTML = "";
+      lyrics.forEach((line, i) => {
+        const el = document.createElement("p");
+        el.className = "lyric-line text-2xl sm:text-3xl font-semibold leading-snug tracking-tight max-w-2xl px-2";
+        el.textContent = line.text;
+        el.dataset.index = i;
+        el.addEventListener("click", () => {
+          currentTime = line.t;
+          updateUI(true);
+        });
+        lyricsContainer.appendChild(el);
+      });
+      updateUI(true);
+    }
+
+    function renderQueue() {
+      queueList.innerHTML = "";
+      tracks.forEach((t, i) => {
+        const btn = document.createElement("button");
+        const active = i === currentTrackIndex;
+        btn.className = `w-full text-left px-3 py-2 rounded-xl transition flex items-center justify-between ${
+          active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0 pr-2">
+            <div class="text-xs font-semibold truncate">${t.title}</div>
+            <div class="text-[11px] text-white/45 truncate">${t.artist}</div>
+          </div>
+          <span class="text-[11px] tabular-nums text-white/40">${formatTime(t.duration)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          loadTrack(i, isPlaying);
+          queuePopover.classList.add("hidden-pop");
+        });
+        queueList.appendChild(btn);
+      });
+    }
+
+    let lastActiveIdx = -1;
+    function updateUI(forceScroll = false) {
+      const track = tracks[currentTrackIndex];
+      const pct = Math.min(100, Math.max(0, (currentTime / track.duration) * 100));
+      progressFill.style.width = `${pct}%`;
+      timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(track.duration)}`;
+
+      const activeIdx = getActiveLyricIndex();
+      const lines = lyricsContainer.querySelectorAll(".lyric-line");
+      lines.forEach((el, i) => {
+        const dist = Math.abs(i - activeIdx);
+        el.classList.remove("active", "near", "far");
+        if (dist === 0) el.classList.add("active");
+        else if (dist === 1) el.classList.add("near");
+        else el.classList.add("far");
+      });
+
+      if ((activeIdx !== lastActiveIdx || forceScroll) && lines[activeIdx]) {
+        lastActiveIdx = activeIdx;
+        lines[activeIdx].scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function loadTrack(index, autoPlay = false) {
+      currentTrackIndex = (index + tracks.length) % tracks.length;
+      currentTime = 0;
+      lastActiveIdx = -1;
+      const track = tracks[currentTrackIndex];
+      trackTitle.textContent = track.title;
+      trackArtist.textContent = track.artist;
+      ambientBg.style.background = track.glow;
+      renderLyrics();
+      renderQueue();
+      if (autoPlay) {
+        startAudio(track.chordFreqs);
+      }
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      playIcon.classList.toggle("hidden", isPlaying);
+      pauseIcon.classList.toggle("hidden", !isPlaying);
+      if (isPlaying) {
+        startAudio(tracks[currentTrackIndex].chordFreqs);
+        timerId = setInterval(() => {
+          currentTime += 0.25;
+          if (currentTime >= tracks[currentTrackIndex].duration) {
+            loadTrack(currentTrackIndex + 1, true);
+          } else {
+            updateUI();
+          }
+        }, 250);
+      } else {
+        clearInterval(timerId);
+        pauseAudio();
+      }
+    }
+
+    playBtn.addEventListener("click", togglePlay);
+    prevBtn.addEventListener("click", () => loadTrack(currentTrackIndex - 1, isPlaying));
+    nextBtn.addEventListener("click", () => loadTrack(currentTrackIndex + 1, isPlaying));
+
+    progressTrack.addEventListener("click", (e) => {
+      const rect = progressTrack.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      currentTime = ratio * tracks[currentTrackIndex].duration;
+      updateUI(true);
+    });
+
+    queueBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      queuePopover.classList.toggle("hidden-pop");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!queuePopover.contains(e.target) && e.target !== queueBtn) {
+        queuePopover.classList.add("hidden-pop");
+      }
+    });
+
+    loadTrack(0, false);
+  </script>
+</body>
+</html>
