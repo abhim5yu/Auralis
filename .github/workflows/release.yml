@@ -1,41 +1,62 @@
-name: Package Mochy module
+name: Build and publish Auralis
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+    paths:
+      - "manifest.json"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  package:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate manifest
+      - name: Validate and read module version
+        id: meta
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          p = Path("manifest.json")
-          data = json.loads(p.read_text())
-          required = ["id", "name", "version", "player", "look"]
-          missing = [key for key in required if key not in data]
+
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          required = ("id", "name", "version", "player", "look")
+          missing = [key for key in required if key not in manifest]
           if missing:
               raise SystemExit("Missing manifest fields: " + ", ".join(missing))
-          print(f"Packaging {data['name']} {data['version']}")
+          if manifest["id"] != "auralis":
+              raise SystemExit("Unexpected module id")
+          version = str(manifest["version"]).strip()
+          if not version:
+              raise SystemExit("Manifest version is empty")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"version={version}\n")
+          print(f"Validated {manifest['name']} {version}")
           PY
 
       - name: Build Mochy module ZIP
         run: |
           mkdir -p dist
-          zip -j "dist/auralis.mochyymodule.zip" manifest.json
+          zip -q -X "dist/auralis.mochyymodule.zip" manifest.json
+          unzip -t "dist/auralis.mochyymodule.zip"
+          unzip -l "dist/auralis.mochyymodule.zip"
 
-      - name: Publish GitHub Release
+      - name: Publish or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: Auralis v${{ steps.meta.outputs.version }}
+          target_commitish: ${{ github.sha }}
           files: dist/auralis.mochyymodule.zip
+          overwrite_files: true
           generate_release_notes: true
+          draft: false
+          prerelease: false
+          make_latest: true
