@@ -1,21 +1,31 @@
 {
   "id": "auralis",
   "name": "Auralis",
-  "version": "1.3.3",
-  "description": "Auralis: ambient midnight player with centered focus lyrics, compact footer controls and a seek line.",
+  "version": "1.3.4",
+  "description": "Near-black Auralis player with animated, time-synchronised lyrics.",
   "author": "abhim5yu",
   "category": "looks",
   "subcategory": "player",
   "player": {
     "name": "Auralis",
     "background": {
-      "type": "ambient"
+      "type": "solid"
     },
-    "dim": 0.18,
+    "dim": 0,
     "padding": 22,
     "align": "center",
     "handle": false,
     "scroll": false,
+    "keyframes": {
+      "lyricRise": {
+        "from": { "y": 14, "opacity": 0, "blur": 5, "scale": 0.97 },
+        "to": { "y": 0, "opacity": 1, "blur": 0, "scale": 1 }
+      },
+      "wordLift": {
+        "0%": { "y": 3, "scale": 0.97, "opacity": 0.72 },
+        "100%": { "y": 0, "scale": 1, "opacity": 1 }
+      }
+    },
     "header": [
       {
         "type": "space",
@@ -42,12 +52,24 @@
       },
       {
         "type": "lyrics",
-        "style": "flow",
+        "style": "custom",
         "height": 430,
-        "size": 24,
-        "color": "#70FFFFFF",
-        "active": "#FFFFFFFF",
-        "align": "center"
+        "size": 25,
+        "weight": "semibold",
+        "color": "#66FFFFFF",
+        "sung": "#FFFFFFFF",
+        "align": "center",
+        "anchor": 0.5,
+        "gap": 13,
+        "lines": 3,
+        "current": { "scale": 1, "opacity": 1, "blur": 0 },
+        "past": { "opacity": 0.24, "scale": 0.93, "blur": 3 },
+        "next": { "opacity": 0.48, "scale": 0.95, "blur": 2 },
+        "transition": "spring",
+        "lineEnter": { "keyframes": "lyricRise", "duration": 480 },
+        "wordEnter": { "keyframes": "wordLift", "duration": 260 },
+        "sweep": true,
+        "translation": false
       },
       {
         "type": "space",
