@@ -1,7 +1,7 @@
 {
   "id": "auralis",
   "name": "Auralis",
-  "version": "1.3.9",
+  "version": "1.4.0",
   "description": "A minimal, pure OLED-black Mochy look with crisp monochrome controls and readable full-screen lyrics.",
   "author": "abhim5yu",
   "category": "looks",
@@ -17,7 +17,10 @@
     "handle": false,
     "scroll": false,
     "header": [
-      { "type": "space", "grow": true },
+      {
+        "type": "space",
+        "grow": true
+      },
       {
         "type": "text",
         "text": "A U R A L I S",
@@ -27,10 +30,16 @@
         "align": "center",
         "spacing": 0.12
       },
-      { "type": "space", "grow": true }
+      {
+        "type": "space",
+        "grow": true
+      }
     ],
     "blocks": [
-      { "type": "space", "grow": true },
+      {
+        "type": "space",
+        "grow": true
+      },
       {
         "type": "lyrics",
         "style": "poster",
@@ -42,7 +51,7 @@
         "align": "center",
         "gap": 16,
         "activeScale": 1,
-        "pastOpacity": 0.30,
+        "pastOpacity": 0.3,
         "nextOpacity": 0.48,
         "linesAbove": 3,
         "pastBlur": 0,
@@ -53,7 +62,10 @@
         "seek": true,
         "timestamps": false
       },
-      { "type": "space", "grow": true },
+      {
+        "type": "space",
+        "grow": true
+      },
       {
         "type": "row",
         "gap": 10,
@@ -66,7 +78,10 @@
             "align": "start",
             "lines": 1
           },
-          { "type": "space", "grow": true },
+          {
+            "type": "space",
+            "grow": true
+          },
           {
             "type": "controls",
             "size": 42,
@@ -83,7 +98,10 @@
           }
         ]
       },
-      { "type": "space", "size": 14 },
+      {
+        "type": "space",
+        "size": 14
+      },
       {
         "type": "progress",
         "style": "thin",
@@ -92,7 +110,10 @@
         "times": false,
         "seek": true
       },
-      { "type": "space", "size": 5 }
+      {
+        "type": "space",
+        "size": 5
+      }
     ],
     "designWidth": 390
   },
@@ -105,7 +126,7 @@
     "blur": false
   },
   "theme": {
-    "corners": "square",
+    "corners": "rounded",
     "colors": {
       "background": "#000000",
       "surface": "#080808",
