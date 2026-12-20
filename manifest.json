@@ -72,11 +72,11 @@
         "blocks": [
           {
             "type": "title",
-            "size": 16,
+            "size": 15,
             "weight": "medium",
             "color": "#FFFFFFFF",
             "align": "start",
-            "lines": 1
+            "lines": 2
           },
           {
             "type": "space",
